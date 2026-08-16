@@ -2,7 +2,7 @@
 # Requires: tdom, nx
 package require nx
 package require tdom
-package provide rsslib 1.0.0
+package provide rsslib 1.0.1
 
 namespace eval ::rsslib {
     namespace export rfc822_now rfc822 Rss
@@ -43,7 +43,7 @@ nx::Class create ::rsslib::Rss {
         if {${:file} eq ""} {
             error "Rss.init: property 'file' must be set (path to rss.xml)"
         }
-        if {[file exists ${:file}]} {
+        if {[file exists ${:file}] && [file size ${:file}] > 0} {
             :load_existing
             set :loaded 1
         } else {
@@ -82,7 +82,9 @@ nx::Class create ::rsslib::Rss {
             set f [open ${:file} r]
             set xml [read $f]
             close $f
-
+			if {[catch {dom parse $xml} d]} {
+				error "Rss.load_existing: failed to parse ${:file}: $d"
+			}
             set d [dom parse $xml]
             set :doc $d
             set :root [$d documentElement]
