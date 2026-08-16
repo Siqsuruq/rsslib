@@ -232,7 +232,7 @@ nx::Class create ::rsslib::Rss {
     # Public: set/update Atom self link
     :public method set_atom_self_link {href} {
         # Add xmlns:atom on <rss> if missing
-        if {[${:root} getAttribute xmlns:atom] eq ""} {
+        if {![${:root} getAttribute xmlns:atom] eq ""} {
             ${:root} setAttribute xmlns:atom "http://www.w3.org/2005/Atom"
         }
         # remove old if exists
