@@ -2,7 +2,7 @@
 # Requires: tdom, nx
 package require nx
 package require tdom
-package provide rsslib 1.0.2
+package provide rsslib 1.0.3
 
 namespace eval ::rsslib {
     namespace export rfc822_now rfc822 Rss
@@ -159,7 +159,7 @@ nx::Class create ::rsslib::Rss {
 
         if {$opt(-guid) ne ""} {
             # dedupe by guid
-            set exists [${:channel} selectNodes [format {*[local-name()='item']/*[local-name()='guid'][text()=%s]} [list $opt(-guid)]]]
+            set exists [${:channel} selectNodes [format {*[local-name()='item']/*[local-name()='guid'][text()='%s']} $opt(-guid)]]
             if {$exists ne ""} {
                 return ;# silently skip duplicate
             }
@@ -230,22 +230,22 @@ nx::Class create ::rsslib::Rss {
     }
 
     # Public: set/update Atom self link
-    :public method set_atom_self_link {href} {
-        # Add xmlns:atom on <rss> if missing
-        if {![${:root} getAttribute xmlns:atom] eq ""} {
-            ${:root} setAttribute xmlns:atom "http://www.w3.org/2005/Atom"
-        }
-        # remove old if exists
-        set olds [${:channel} selectNodes {*[local-name()='link' and namespace-uri()='http://www.w3.org/2005/Atom' and @rel='self']}]
-        foreach n $olds { ${:channel} removeChild $n }
-        set al [${:doc} createElementNS "http://www.w3.org/2005/Atom" "atom:link"]
-        $al setAttribute rel "self"
-        $al setAttribute type "application/rss+xml"
-        $al setAttribute href $href
-        ${:channel} appendChild $al
-        set :atomSelfHref $href
-        :_touch_last_build
-    }
+	:public method set_atom_self_link {href} {
+		# Add xmlns:atom on <rss> if missing
+		if {![${:root} hasAttribute xmlns:atom]} {
+			${:root} setAttribute xmlns:atom "http://www.w3.org/2005/Atom"
+		}
+		# remove old if exists
+		set olds [${:channel} selectNodes {*[local-name()='link' and namespace-uri()='http://www.w3.org/2005/Atom' and @rel='self']}]
+		foreach n $olds { ${:channel} removeChild $n }
+		set al [${:doc} createElementNS "http://www.w3.org/2005/Atom" "atom:link"]
+		$al setAttribute rel "self"
+		$al setAttribute type "application/rss+xml"
+		$al setAttribute href $href
+		${:channel} appendChild $al
+		set :atomSelfHref $href
+		:_touch_last_build
+	}
 
     # ------------- helpers -------------
     : method _touch_last_build {} {
