@@ -2,7 +2,7 @@
 # Requires: tdom, nx
 package require nx
 package require tdom
-package provide rsslib 1.0.1
+package provide rsslib 1.0.2
 
 namespace eval ::rsslib {
     namespace export rfc822_now rfc822 Rss
